@@ -51,6 +51,13 @@ const OrderDetails = ({ user }) => {
       setLoading(false);
     };
     loadData();
+    
+    // Auto-refresh bids every 10 seconds for active orders
+    const interval = setInterval(() => {
+      fetchBids();
+    }, 10000);
+    
+    return () => clearInterval(interval);
   }, [fetchOrder, fetchBids]);
 
   const handleExecute = async (bidId) => {

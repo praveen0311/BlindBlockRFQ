@@ -1,0 +1,145 @@
+{
+  "identity": {
+    "name": "Cipher Punk Luxury",
+    "persona": "E1: The Anti-AI Designer",
+    "vibe": "Mysterious, High-Frequency, Mathematical, Cryptographic",
+    "principles": [
+      "Privacy is the ultimate luxury",
+      "Data is beautiful only when revealed",
+      "Interaction creates clarity",
+      "Darkness with purpose"
+    ]
+  },
+  "typography": {
+    "font_family_headings": "Azeret Mono, monospace",
+    "font_family_body": "Manrope, sans-serif",
+    "scale": {
+      "h1": "text-5xl md:text-7xl font-bold tracking-tighter uppercase",
+      "h2": "text-3xl md:text-5xl font-semibold tracking-tight",
+      "h3": "text-xl md:text-2xl font-medium tracking-normal",
+      "body": "text-base leading-relaxed tracking-wide",
+      "caption": "text-xs uppercase tracking-[0.2em] text-muted-foreground"
+    },
+    "instructions": "Import 'Azeret Mono' and 'Manrope' from Google Fonts. Use Azeret for all headings and data values. Use Manrope for long-form text and UI labels."
+  },
+  "colors": {
+    "theme": "dark",
+    "palette": {
+      "background": "#050505",
+      "surface": "#0A0A0B",
+      "surface_highlight": "#121214",
+      "primary": "#00F0FF",
+      "primary_foreground": "#000000",
+      "secondary": "#BF00FF",
+      "secondary_foreground": "#FFFFFF",
+      "accent": "#00FF94",
+      "muted": "#27272A",
+      "muted_foreground": "#A1A1AA",
+      "border": "rgba(255, 255, 255, 0.1)",
+      "success": "#00FF94",
+      "warning": "#FFD600",
+      "error": "#FF3B30",
+      "zk_proof": "#BF00FF"
+    },
+    "gradients": {
+      "primary_glow": "linear-gradient(135deg, #00F0FF 0%, #0015ff 100%)",
+      "zk_glow": "linear-gradient(135deg, #BF00FF 0%, #5e00ff 100%)",
+      "glass": "linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%)"
+    },
+    "usage_rules": [
+      "Never use pure black (#000000) for surfaces, only for shadows.",
+      "Use 'Electric Cyan' (#00F0FF) for 'Reveal' actions and primary CTAs.",
+      "Use 'Neon Purple' (#BF00FF) for ZK/Secret states.",
+      "Use 'Privacy Green' (#00FF94) for confirmed/verified states.",
+      "Backgrounds must be deep void (#050505)."
+    ]
+  },
+  "visual_enhancers": {
+    "glassmorphism": {
+      "className": "backdrop-blur-xl bg-white/5 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.2)]",
+      "usage": "Overlays, sticky headers, active cards"
+    },
+    "borders": {
+      "default": "border border-white/10",
+      "active": "border border-primary/50 shadow-[0_0_15px_rgba(0,240,255,0.3)]",
+      "tracing_beam": "relative overflow-hidden before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-primary/50 before:to-transparent before:translate-x-[-100%] hover:before:animate-shimmer"
+    },
+    "shadows": {
+      "neon": "shadow-[0_0_20px_rgba(0,240,255,0.15)]",
+      "deep": "shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)]"
+    },
+    "textures": {
+      "noise": "bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay",
+      "grid": "bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"
+    }
+  },
+  "layout_strategies": {
+    "landing_page": {
+      "grid_type": "Tetris Mode A",
+      "rules": "Asymmetrical grid. Hero section must use large display type and 3D/abstract visuals. Use 'Bento' style for feature blocks.",
+      "spacing": "gap-8 md:gap-12 p-8 md:p-12"
+    },
+    "dashboard": {
+      "grid_type": "High Density Mode B",
+      "rules": "Dense grid. 100% height utilization. No jagged bottoms. Use 'Grid Borders' style.",
+      "spacing": "gap-4 p-4 md:p-6"
+    }
+  },
+  "component_specifics": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground font-bold uppercase tracking-wider hover:bg-primary/90 shadow-neon rounded-sm transition-all duration-200 active:scale-95",
+      "secondary": "bg-transparent border border-white/20 text-white hover:bg-white/10 hover:border-white/40 uppercase tracking-wider rounded-sm",
+      "zk_action": "bg-secondary text-white font-bold hover:shadow-[0_0_20px_rgba(191,0,255,0.4)] transition-all"
+    },
+    "cards": {
+      "style": "bg-surface border border-white/10 rounded-lg overflow-hidden relative group hover:border-white/20 transition-colors",
+      "content_padding": "p-6 md:p-8"
+    },
+    "inputs": {
+      "style": "bg-black/50 border border-white/10 focus:border-primary/50 text-white placeholder:text-muted-foreground rounded-sm font-mono h-12"
+    },
+    "navigation": {
+      "style": "fixed top-0 w-full z-50 backdrop-blur-md bg-black/50 border-b border-white/5"
+    }
+  },
+  "motion": {
+    "page_transition": "initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.4, ease: 'easeOut' }}",
+    "hover_lift": "hover:-translate-y-1 transition-transform duration-300",
+    "reveal": "initial={{ filter: 'blur(10px)', opacity: 0 }} animate={{ filter: 'blur(0px)', opacity: 1 }} transition={{ duration: 0.8 }}",
+    "micro_interactions": "active:scale-95 transition-transform"
+  },
+  "assets": {
+    "image_urls": {
+      "hero_background": "https://images.unsplash.com/photo-1767477665602-ab4e96be7701?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMGN5YmVyJTIwc2VjdXJpdHklMjBsb2NrJTIwZGlnaXRhbCUyMGFydCUyMGRhcmslMjBtb2RlfGVufDB8fHx8MTc3MzkzMDMxM3ww&ixlib=rb-4.1.0&q=85",
+      "abstract_privacy": "https://images.unsplash.com/photo-1770520215615-af0f13c7fab8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGN5YmVyJTIwc2VjdXJpdHklMjBsb2NrJTIwZGlnaXRhbCUyMGFydCUyMGRhcmslMjBtb2RlfGVufDB8fHx8MTc3MzkzMDMxM3ww&ixlib=rb-4.1.0&q=85",
+      "trader_dashboard_bg": "https://images.unsplash.com/photo-1576424298865-5e5380c19c63?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1OTN8MHwxfHNlYXJjaHwzfHxmdXR1cmlzdGljJTIwdHJhZGluZyUyMHRlcm1pbmFsJTIwaW50ZXJmYWNlJTIwZGF0YSUyMGRhcmslMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc3MzkzMDMxNHww&ixlib=rb-4.1.0&q=85",
+      "lp_network_bg": "https://images.unsplash.com/photo-1710957987034-cea509422852?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwxfHxnbG93aW5nJTIwZGlnaXRhbCUyMG5ldHdvcmslMjBub2RlcyUyMGNvbm5lY3Rpb24lMjBkYXJrJTIwYmx1ZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzczOTMwMzIwfDA&ixlib=rb-4.1.0&q=85",
+      "reveal_explosion": "https://images.unsplash.com/photo-1741796127171-643efd44d7fc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwyfHxkaWdpdGFsJTIwcGFydGljbGUlMjBleHBsb3Npb24lMjBsaWdodCUyMGZsYXJlJTIwYWJzdHJhY3R8ZW58MHx8fHwxNzczOTMwMzIxfDA&ixlib=rb-4.1.0&q=85"
+    },
+    "icons_library": "lucide-react"
+  },
+  "universal_guidelines": [
+    "Always use dark mode by default.",
+    "Do not use generic gradients. Use noise textures and subtle glows.",
+    "Interactive elements MUST have a distinct hover state.",
+    "Use 'Azeret Mono' for all numbers and financial data.",
+    "All cards must have a subtle border (white/10).",
+    "Use padding liberally (p-6, p-8) to create breathing room.",
+    "Data visualization should be minimal and high-contrast.",
+    "Animations should be smooth and 'heavy' (ease-out)."
+  ],
+  "accessibility_checklist": [
+    "Ensure contrast ratio of 4.5:1 for normal text.",
+    "Use aria-labels for all icon buttons.",
+    "Ensure focus states are visible (ring-2 ring-primary).",
+    "Do not rely on color alone for status (use icons/text)."
+  ],
+  "instructions_to_main_agent": "You are building a ZK RFQ system. The aesthetic is 'Cipher Punk'. It needs to feel like a high-stakes, encrypted trading terminal. Use the provided image URLs for backgrounds and abstract visuals. Use Shadcn components but override their styles to match the 'dark/border-white-10' aesthetic. Implement the 'Reveal' mechanism using the blur-to-clear animation defined in 'motion'.",
+  "component_paths": {
+    "button": "@/components/ui/button",
+    "card": "@/components/ui/card",
+    "input": "@/components/ui/input",
+    "dialog": "@/components/ui/dialog",
+    "sonner": "@/components/ui/sonner"
+  }
+}

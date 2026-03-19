@@ -1,8 +1,9 @@
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
 import { sepolia } from 'wagmi/chains';
 
-// WalletConnect Project ID - Get one at https://cloud.walletconnect.com
-const projectId = process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || 'demo-project-id';
+// WalletConnect Project ID - Using a test project ID
+// For production, get your own at https://cloud.walletconnect.com
+const projectId = process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || '3a8170812b534d0ff9d794f19a901d64';
 
 export const wagmiConfig = getDefaultConfig({
   appName: 'Blind RFQ',

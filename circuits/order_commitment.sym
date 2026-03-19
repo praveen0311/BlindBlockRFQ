@@ -1,0 +1,4 @@
+1,2,0,main.amount
+2,3,0,main.salt
+3,1,0,main.commitment
+4,4,0,main.intermediate

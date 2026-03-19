@@ -15,6 +15,7 @@ import {
   RefreshCw, Shield, Zap, TrendingUp, TrendingDown,
   Users, Activity, ChevronRight, ExternalLink
 } from "lucide-react";
+import { createZKOrder } from "@/lib/zkProof";
 
 const Dashboard = ({ user }) => {
   const navigate = useNavigate();
@@ -69,16 +70,24 @@ const Dashboard = ({ user }) => {
 
     setIsCreating(true);
     try {
+      // Generate real ZK proof on client side
+      toast.info("Generating ZK proof...");
+      const zkOrder = await createZKOrder(parseFloat(orderForm.amount));
+      
       const payload = {
         base_asset: orderForm.base_asset,
         quote_asset: orderForm.quote_asset,
         side: orderForm.side,
         amount: parseFloat(orderForm.amount),
-        price_limit: orderForm.price_limit ? parseFloat(orderForm.price_limit) : null
+        price_limit: orderForm.price_limit ? parseFloat(orderForm.price_limit) : null,
+        // Include ZK proof data
+        commitment_hash: zkOrder.commitment,
+        salt: zkOrder.salt,
+        zk_proof: zkOrder.proof
       };
 
       const response = await axios.post(`${API}/orders`, payload, { withCredentials: true });
-      toast.success("Blind order created successfully!");
+      toast.success("Blind order created with ZK proof!");
       setCreateDialogOpen(false);
       setOrderForm({
         base_asset: "ETH",

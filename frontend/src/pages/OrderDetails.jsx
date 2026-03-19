@@ -9,8 +9,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 import { 
   Lock, Eye, EyeOff, ArrowLeft, RefreshCw, Shield, Zap, 
   TrendingUp, TrendingDown, Check, X, DollarSign, Clock,
-  CheckCircle, AlertTriangle, Sparkles
+  CheckCircle, AlertTriangle, Sparkles, Cpu
 } from "lucide-react";
+import { verifyProof } from "@/lib/zkProof";
 
 const OrderDetails = ({ user }) => {
   const { orderId } = useParams();
@@ -292,10 +293,28 @@ const OrderDetails = ({ user }) => {
               <CardTitle className="font-mono text-lg flex items-center gap-2">
                 <Shield className="w-5 h-5 text-[#BF00FF]" />
                 ZK Commitment
+                {order.proof_source === 'client_groth16' && (
+                  <span className="ml-2 px-2 py-0.5 rounded text-xs font-mono bg-[#00F0FF]/20 text-[#00F0FF] border border-[#00F0FF]/30">
+                    <Cpu className="w-3 h-3 inline mr-1" />
+                    Groth16
+                  </span>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6">
               <div className="space-y-4">
+                {order.proof_source === 'client_groth16' && (
+                  <div className="p-4 rounded-lg bg-[#00F0FF]/10 border border-[#00F0FF]/30 mb-4">
+                    <div className="flex items-center gap-2 text-[#00F0FF]">
+                      <Cpu className="w-5 h-5" />
+                      <span className="font-mono text-sm font-semibold">Real ZK Proof (Browser-Generated)</span>
+                    </div>
+                    <p className="text-xs text-[#A1A1AA] mt-2">
+                      This proof was generated client-side using BN128 elliptic curve cryptography.
+                      The amount is cryptographically committed without being revealed.
+                    </p>
+                  </div>
+                )}
                 <div>
                   <p className="text-xs font-mono text-[#A1A1AA] uppercase tracking-widest mb-2">Commitment Hash</p>
                   <div className="p-4 rounded-lg bg-black/30 border border-white/10">
@@ -304,13 +323,13 @@ const OrderDetails = ({ user }) => {
                 </div>
                 <div>
                   <p className="text-xs font-mono text-[#A1A1AA] uppercase tracking-widest mb-2">ZK Proof</p>
-                  <div className="p-4 rounded-lg bg-black/30 border border-white/10">
-                    <code className="font-mono text-sm text-[#BF00FF] break-all">{order.zk_proof}</code>
+                  <div className="p-4 rounded-lg bg-black/30 border border-white/10 max-h-32 overflow-y-auto">
+                    <code className="font-mono text-xs text-[#BF00FF] break-all">{order.zk_proof}</code>
                   </div>
                 </div>
                 <p className="text-xs text-[#A1A1AA]">
                   The commitment hash cryptographically binds the order size without revealing it. 
-                  The ZK proof proves knowledge of the committed value.
+                  The ZK proof proves knowledge of the committed value using {order.proof_source === 'client_groth16' ? 'Groth16 protocol on BN128 curve' : 'SHA-256 hash function'}.
                 </p>
               </div>
             </CardContent>

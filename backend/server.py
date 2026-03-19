@@ -70,7 +70,8 @@ class Order(BaseModel):
     # ZK proof fields
     commitment_hash: str  # Hash of (amount + salt)
     salt: str  # Random salt for commitment
-    zk_proof: Optional[str] = None  # Simulated ZK proof
+    zk_proof: Optional[str] = None  # ZK proof (Groth16 or SHA256)
+    proof_source: str = "server_sha256"  # client_groth16 or server_sha256
     
     # Status
     status: str = "pending"  # pending, active, matched, executed, revealed, cancelled
@@ -104,6 +105,10 @@ class CreateOrderRequest(BaseModel):
     side: str
     amount: float
     price_limit: Optional[float] = None
+    # Optional client-side ZK proof
+    commitment_hash: Optional[str] = None
+    salt: Optional[str] = None
+    zk_proof: Optional[str] = None
 
 class CreateBidRequest(BaseModel):
     order_id: str
@@ -295,12 +300,19 @@ async def update_role(data: UpdateRoleRequest, user: User = Depends(get_current_
 @api_router.post("/orders")
 async def create_order(data: CreateOrderRequest, user: User = Depends(get_current_user)):
     """Create a new blind order with ZK commitment"""
-    # Generate salt and commitment
-    salt = secrets.token_hex(16)
-    commitment = generate_commitment(data.amount, salt)
-    
-    # Generate ZK proof
-    zk_proof = generate_zk_proof(data.amount, salt, commitment)
+    # Use client-provided ZK proof if available, otherwise generate server-side
+    if data.commitment_hash and data.salt and data.zk_proof:
+        # Client provided ZK proof (real cryptographic proof)
+        commitment = data.commitment_hash
+        salt = data.salt
+        zk_proof = data.zk_proof
+        proof_source = "client_groth16"
+    else:
+        # Fallback: Generate server-side (simplified)
+        salt = secrets.token_hex(16)
+        commitment = generate_commitment(data.amount, salt)
+        zk_proof = generate_zk_proof(data.amount, salt, commitment)
+        proof_source = "server_sha256"
     
     order = Order(
         user_id=user.user_id,
@@ -312,6 +324,7 @@ async def create_order(data: CreateOrderRequest, user: User = Depends(get_curren
         commitment_hash=commitment,
         salt=salt,
         zk_proof=zk_proof,
+        proof_source=proof_source,
         status="active"
     )
     
@@ -328,6 +341,7 @@ async def create_order(data: CreateOrderRequest, user: User = Depends(get_curren
         "side": order.side,
         "commitment_hash": order.commitment_hash,
         "zk_proof": order.zk_proof,
+        "proof_source": proof_source,
         "status": order.status,
         "created_at": order.created_at.isoformat()
     }

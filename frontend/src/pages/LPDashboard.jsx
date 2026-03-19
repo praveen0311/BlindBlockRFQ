@@ -32,9 +32,8 @@ const LPDashboard = ({ user }) => {
   const fetchActiveOrders = useCallback(async () => {
     try {
       const response = await axios.get(`${API}/orders/active/all`, { withCredentials: true });
-      // Filter out own orders
-      const filteredOrders = response.data.filter(order => !order.is_owner);
-      setActiveOrders(filteredOrders);
+      // Show all orders - own orders will be marked but not biddable
+      setActiveOrders(response.data);
     } catch (error) {
       console.error("Failed to fetch active orders:", error);
     }
@@ -254,14 +253,20 @@ const LPDashboard = ({ user }) => {
                               </span>
                             </div>
                           </div>
-                          <Button
-                            onClick={() => handleOpenBidDialog(order)}
-                            className="btn-primary px-4 py-2 text-sm rounded-sm"
-                            data-testid={`bid-btn-${order.order_id}`}
-                          >
-                            <DollarSign className="w-4 h-4 mr-1" />
-                            Place Bid
-                          </Button>
+                          {order.is_owner ? (
+                            <span className="px-4 py-2 text-sm rounded-sm bg-white/10 text-[#A1A1AA] font-mono">
+                              Your Order
+                            </span>
+                          ) : (
+                            <Button
+                              onClick={() => handleOpenBidDialog(order)}
+                              className="btn-primary px-4 py-2 text-sm rounded-sm"
+                              data-testid={`bid-btn-${order.order_id}`}
+                            >
+                              <DollarSign className="w-4 h-4 mr-1" />
+                              Place Bid
+                            </Button>
+                          )}
                         </div>
                         
                         <div className="zk-hidden p-4 rounded-lg">

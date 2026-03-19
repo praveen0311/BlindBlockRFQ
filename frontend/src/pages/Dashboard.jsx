@@ -13,9 +13,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Lock, Eye, EyeOff, Plus, ArrowRight, LogOut, 
   RefreshCw, Shield, Zap, TrendingUp, TrendingDown,
-  Users, Activity, ChevronRight, ExternalLink
+  Users, Activity, ChevronRight, ExternalLink, Wallet, Link2
 } from "lucide-react";
 import { createZKOrder } from "@/lib/zkProof";
+import { ConnectButton } from '@rainbow-me/rainbowkit';
+import { useEscrow } from "@/lib/useEscrow";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const Dashboard = ({ user }) => {
   const navigate = useNavigate();
@@ -25,6 +28,17 @@ const Dashboard = ({ user }) => {
   const [loading, setLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [depositOnChain, setDepositOnChain] = useState(false);
+  
+  // Web3 hooks
+  const { 
+    isConnected, 
+    depositOrder, 
+    isPending: isWeb3Pending, 
+    isConfirming, 
+    isSuccess: txSuccess,
+    txHash 
+  } = useEscrow();
   
   // Order form state
   const [orderForm, setOrderForm] = useState({
@@ -68,6 +82,12 @@ const Dashboard = ({ user }) => {
       return;
     }
 
+    // Check if on-chain deposit is requested but wallet not connected
+    if (depositOnChain && !isConnected) {
+      toast.error("Please connect your wallet for on-chain deposit");
+      return;
+    }
+
     setIsCreating(true);
     try {
       // Generate real ZK proof on client side
@@ -83,11 +103,28 @@ const Dashboard = ({ user }) => {
         // Include ZK proof data
         commitment_hash: zkOrder.commitment,
         salt: zkOrder.salt,
-        zk_proof: zkOrder.proof
+        zk_proof: zkOrder.proof,
+        on_chain: depositOnChain
       };
 
+      // Create order in backend first
       const response = await axios.post(`${API}/orders`, payload, { withCredentials: true });
-      toast.success("Blind order created with ZK proof!");
+      const orderId = response.data.order_id;
+      
+      // If on-chain deposit is enabled, deposit to smart contract
+      if (depositOnChain && orderForm.base_asset === 'ETH') {
+        toast.info("Depositing to escrow contract...");
+        try {
+          await depositOrder(orderId, zkOrder.commitment, parseFloat(orderForm.amount));
+          toast.success("Order created with on-chain escrow deposit!");
+        } catch (web3Error) {
+          console.error("On-chain deposit failed:", web3Error);
+          toast.warning("Order created off-chain. On-chain deposit failed: " + web3Error.message);
+        }
+      } else {
+        toast.success("Blind order created with ZK proof!");
+      }
+      
       setCreateDialogOpen(false);
       setOrderForm({
         base_asset: "ETH",
@@ -96,6 +133,7 @@ const Dashboard = ({ user }) => {
         amount: "",
         price_limit: ""
       });
+      setDepositOnChain(false);
       fetchOrders();
       fetchStats();
     } catch (error) {
@@ -165,6 +203,34 @@ const Dashboard = ({ user }) => {
             </div>
           </div>
           <div className="flex items-center gap-4">
+            <ConnectButton.Custom>
+              {({ account, chain, openConnectModal, openChainModal, openAccountModal, mounted }) => {
+                const connected = mounted && account && chain;
+                return (
+                  <div className={!mounted ? 'opacity-0 pointer-events-none' : ''}>
+                    {!connected ? (
+                      <Button 
+                        onClick={openConnectModal}
+                        className="bg-[#00F0FF]/20 border border-[#00F0FF]/50 text-[#00F0FF] hover:bg-[#00F0FF]/30 px-4 py-2 text-sm font-mono"
+                        data-testid="connect-wallet-btn"
+                      >
+                        <Wallet className="w-4 h-4 mr-2" />
+                        Connect
+                      </Button>
+                    ) : (
+                      <Button 
+                        onClick={openAccountModal}
+                        className="bg-[#00FF94]/20 border border-[#00FF94]/50 text-[#00FF94] hover:bg-[#00FF94]/30 px-4 py-2 text-sm font-mono"
+                        data-testid="wallet-connected-btn"
+                      >
+                        <Link2 className="w-4 h-4 mr-2" />
+                        {account.displayName}
+                      </Button>
+                    )}
+                  </div>
+                );
+              }}
+            </ConnectButton.Custom>
             <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10">
               <div className="w-2 h-2 rounded-full bg-[#00FF94]"></div>
               <span className="text-sm font-mono text-[#A1A1AA]">{user?.name?.split(' ')[0] || 'User'}</span>
@@ -302,6 +368,35 @@ const Dashboard = ({ user }) => {
                       data-testid="price-limit-input"
                     />
                   </div>
+
+                  {/* On-Chain Deposit Option */}
+                  {orderForm.base_asset === 'ETH' && (
+                    <div className="form-group">
+                      <div className="flex items-center space-x-3 p-4 rounded-lg bg-[#00F0FF]/10 border border-[#00F0FF]/30">
+                        <Checkbox 
+                          id="onchain"
+                          checked={depositOnChain}
+                          onCheckedChange={setDepositOnChain}
+                          className="border-[#00F0FF] data-[state=checked]:bg-[#00F0FF] data-[state=checked]:text-black"
+                        />
+                        <div className="flex-1">
+                          <label htmlFor="onchain" className="text-sm font-medium text-white cursor-pointer flex items-center gap-2">
+                            <Link2 className="w-4 h-4 text-[#00F0FF]" />
+                            Deposit to Escrow (Sepolia)
+                          </label>
+                          <p className="text-xs text-[#A1A1AA] mt-1">
+                            Lock funds on-chain for trustless settlement
+                          </p>
+                        </div>
+                      </div>
+                      {depositOnChain && !isConnected && (
+                        <p className="text-xs text-[#FFD600] mt-2 flex items-center gap-1">
+                          <Wallet className="w-3 h-3" />
+                          Connect wallet above to enable on-chain deposit
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <DialogFooter>
                   <DialogClose asChild>

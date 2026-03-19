@@ -73,6 +73,10 @@ class Order(BaseModel):
     zk_proof: Optional[str] = None  # ZK proof (Groth16 or SHA256)
     proof_source: str = "server_sha256"  # client_groth16 or server_sha256
     
+    # On-chain options
+    on_chain: bool = False  # Whether deposited to smart contract
+    tx_hash: Optional[str] = None  # On-chain transaction hash
+    
     # Status
     status: str = "pending"  # pending, active, matched, executed, revealed, cancelled
     matched_bid_id: Optional[str] = None
@@ -109,6 +113,8 @@ class CreateOrderRequest(BaseModel):
     commitment_hash: Optional[str] = None
     salt: Optional[str] = None
     zk_proof: Optional[str] = None
+    # On-chain options
+    on_chain: bool = False
 
 class CreateBidRequest(BaseModel):
     order_id: str
@@ -325,6 +331,7 @@ async def create_order(data: CreateOrderRequest, user: User = Depends(get_curren
         salt=salt,
         zk_proof=zk_proof,
         proof_source=proof_source,
+        on_chain=data.on_chain,
         status="active"
     )
     
@@ -342,6 +349,7 @@ async def create_order(data: CreateOrderRequest, user: User = Depends(get_curren
         "commitment_hash": order.commitment_hash,
         "zk_proof": order.zk_proof,
         "proof_source": proof_source,
+        "on_chain": order.on_chain,
         "status": order.status,
         "created_at": order.created_at.isoformat()
     }

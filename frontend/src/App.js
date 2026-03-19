@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-ro
 import axios from "axios";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
+import { Web3Provider } from "@/lib/Web3Provider";
 
 // Pages
 import LandingPage from "@/pages/LandingPage";
@@ -238,22 +239,24 @@ function AppRouter() {
 function App() {
   return (
     <div className="App">
-      <BrowserRouter>
-        <AuthProvider>
-          <div className="noise-overlay"></div>
-          <AppRouter />
-          <Toaster 
-            position="bottom-right" 
-            toastOptions={{
-              style: {
-                background: '#0A0A0B',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                color: '#FAFAFA',
-              },
-            }}
-          />
-        </AuthProvider>
-      </BrowserRouter>
+      <Web3Provider>
+        <BrowserRouter>
+          <AuthProvider>
+            <div className="noise-overlay"></div>
+            <AppRouter />
+            <Toaster 
+              position="bottom-right" 
+              toastOptions={{
+                style: {
+                  background: '#0A0A0B',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  color: '#FAFAFA',
+                },
+              }}
+            />
+          </AuthProvider>
+        </BrowserRouter>
+      </Web3Provider>
     </div>
   );
 }

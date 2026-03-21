@@ -1,15 +1,43 @@
-import { getDefaultConfig } from '@rainbow-me/rainbowkit';
+import { connectorsForWallets } from '@rainbow-me/rainbowkit';
+import { 
+  injectedWallet, 
+  metaMaskWallet, 
+  rainbowWallet, 
+  walletConnectWallet,
+  coinbaseWallet 
+} from '@rainbow-me/rainbowkit/wallets';
+import { createConfig, http } from 'wagmi';
 import { sepolia } from 'wagmi/chains';
 
-// WalletConnect Project ID - Using a test project ID
-// For production, get your own at https://cloud.walletconnect.com
+// WalletConnect Project ID
 const projectId = process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || '3a8170812b534d0ff9d794f19a901d64';
 
-export const wagmiConfig = getDefaultConfig({
-  appName: 'Blind RFQ',
-  projectId,
+// Configure connectors - injectedWallet will connect to browser extension directly
+const connectors = connectorsForWallets(
+  [
+    {
+      groupName: 'Recommended',
+      wallets: [
+        injectedWallet,      // This connects to any browser wallet extension directly
+        metaMaskWallet,
+        coinbaseWallet,
+        rainbowWallet,
+        walletConnectWallet,
+      ],
+    },
+  ],
+  {
+    appName: 'Blind RFQ',
+    projectId,
+  }
+);
+
+export const wagmiConfig = createConfig({
+  connectors,
   chains: [sepolia],
-  ssr: false,
+  transports: {
+    [sepolia.id]: http(),
+  },
 });
 
 // Contract addresses on Sepolia
